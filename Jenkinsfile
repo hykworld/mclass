@@ -23,7 +23,7 @@ stages {
     stage('Git Checkout'){
         steps {
             // Jenkins가 연결된 Git 저장소에서 최신 코드 체크아웃
-            Checkout scm
+            checkout scm
         }
     }
 }
