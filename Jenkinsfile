@@ -25,5 +25,17 @@ pipeline {
                 checkout scm
             }
         }
+        stage('Maven Build'){
+            steps {
+                // 테스트는 건너뛰고 Maven 빌드
+                sh 'mvn clean package -DskipTests'
+            }
+        }
+        stage('Prepare Jar'){
+            steps {
+                // 빌드 결과물을 app.jar라는 고정 이름으로 복사
+                sh 'cp target/demo-0.0.1=SNAPSHOT.jar ${JAR_FILE_NAME}'
+            }
+        }
     }
 }
