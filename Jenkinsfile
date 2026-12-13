@@ -15,7 +15,7 @@ pipeline {
         REMOTE_USER = "ec2-user"                // 원격(spring) 서버 사용자
         REMOTE_HOST = "172.31.40.197"           // 원격(spring) 서버 프라이빗 IP  ← 본인 값으로 수정
         REMOTE_DIR = "/home/ec2-user/deploy"    // 원격 서버 배포 경로
-        //SSH_CREDENTIALS_ID = "9a00e65d-e137-48f1-b937-188e0819100c" // ← 본인 Credentials ID로 수정
+        SSH_CREDENTIALS_ID = "9a00e65d-e137-48f1-b937-188e0819100c" // ← 본인 Credentials ID로 수정
     }
 
     stages {
@@ -35,6 +35,17 @@ pipeline {
             steps {
                 // 빌드 결과물을 app.jar라는 고정 이름으로 복사
                 sh 'cp target/demo-0.0.1-SNAPSHOT.jar ${JAR_FILE_NAME}'
+            }
+        }
+        stage('Copy to Remote Server'){
+            steps {
+                // SSH 키를 메모리에 올린 상태로 원격 명령 실행
+                sshagent(credentials:[env.SSH_CREDENTIALS_ID]){
+                    // 배포 디렉토리 생성 (없으면)
+                    sh "ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null ${REMOTE_USER}@${REMOTE_HOST} \"mkdir -p ${REMOTE_DIR}\""
+                    // JAR과 Dockerfile을 원격 서버로 복사
+                    sh "scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null ${JAR_FILE_NAME} Dockerfile ${REMOTE_USER}@${REMOTE_HOST}:${REMOTE_DIR}/"
+                }
             }
         }
     }
